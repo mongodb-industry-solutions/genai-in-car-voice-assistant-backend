@@ -15,8 +15,8 @@ export const config = (): ConfigProps => {
     throw new Error("No POWERSYNC_PUBLIC_KEY set.");
   }
 
-  if(!process.env.MONGODB_URI) {
-    throw new Error("No MONGODB_URI set.");
+  if(!process.env.MONGO_URI) {
+    throw new Error("No MONGO_URI set.");
   }
 
   return {

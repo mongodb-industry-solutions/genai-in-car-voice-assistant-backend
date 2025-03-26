@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express";
-import MongoRepository from "../repositories/mongoRepository";
+import MongoRepository from "../repositories/mongoRepository.js";
 
 export default class DataController {
   public router: Router;

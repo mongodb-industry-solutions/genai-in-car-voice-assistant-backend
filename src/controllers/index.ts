@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { ConfigProps } from '../config';
-import AuthController from './authController';
-import DataController from "./dataController";
+import { ConfigProps } from '../config.js';
+import AuthController from './authController.js';
+import DataController from "./dataController.js";
 
 export default class Controllers {
   public router: Router;
