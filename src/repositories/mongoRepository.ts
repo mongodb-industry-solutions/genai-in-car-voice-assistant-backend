@@ -39,14 +39,12 @@ export default class MongoRepository {
           const id = op.id ?? data.id;
           const doc = { _id: id, ...data };
           delete doc.id;
-
           await collection.insertOne(doc);
         } else if (op.op == 'PATCH') {
           const data = op.data;
           const id = op.id ?? data.id;
           const doc = { ...data };
           delete doc.id;
-
           await collection.updateOne({ _id: id }, { $set: doc });
         } else if (op.op == 'DELETE') {
           const id = op.id ?? op.data?.id;

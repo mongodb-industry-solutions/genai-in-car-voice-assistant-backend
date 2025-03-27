@@ -18,6 +18,7 @@ MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/<database_name>?appName=
 NODE_ENV=development
 ```
 Request a new public/private key from [PowerSync Support](mailto:support@powersync.com).
+
 4. Build
 ```shell
 pnpm build

@@ -24,14 +24,13 @@ export default class AuthController {
     const powerSyncUrl = req.query.powerSyncUrl as string;
     try {
       const token = await this.generateJWT({
-        userId,
-        powerSyncUrl,
-        issuer: req.hostname,
+        userId: userId,
+        powerSyncUrl: powerSyncUrl,
+        issuer: powerSyncUrl,
       });
 
       res.status(200).json({
-        token: token,
-        powerSyncUrl: powerSyncUrl,
+        token: token
       });
     } catch (err) {
      res.status(500).json({
