@@ -1,8 +1,18 @@
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId } from 'mongodb';
+
+export type Op = {
+  op: string,
+  table: string,
+  id?: string,
+  data?: any,
+}
+
+export type Batch = Op[];
 
 export default class MongoRepository {
   public client: MongoClient;
   public db: any;
+  private collection: any;
 
   constructor(uri: string) {
     this.client = new MongoClient(uri);
@@ -12,20 +22,20 @@ export default class MongoRepository {
   /**
    * Connects to the specified database as set in the MONGO_URI
    */
-  public async connect() {
+  public async connect(): Promise<void> {
     await this.client.connect();
   }
 
   /**
    * Close the connection to the database
    */
-  public async close() {
+  public async close(): Promise<void> {
     if (this.client) {
       await this.client.close(true);
     }
   }
 
-  public async updateBatch(batch: any) {
+  public async updateBatch(batch: Batch): Promise<void> {
     try {
       for (const op of batch) {
         const collectionExists = await this.collectionExists(op.table);
@@ -33,28 +43,26 @@ export default class MongoRepository {
           console.log(`Collection with name '${op.table}' does not exist, resuming with the rest of the batch`);
           continue;
         }
-        const collection = this.db.collection(op.table);
+        if(!this.isValidId(op.id)) {
+          throw new Error(`Invalid id`);
+        }
+        if(!op.op) {
+          throw new Error(`Missing op in batch`);
+        }
+        const id = new ObjectId(op.id);
+        console.log(`Updating ${op.table} with id ${id}`);
+        this.collection = this.db.collection(op.table);
         if (op.op == 'PUT') {
-          const data = op.data;
-          const id = op.id ?? data.id;
-          const doc = { _id: id, ...data };
-          delete doc.id;
-          await collection.insertOne(doc);
+          await this.put(id, op);
         } else if (op.op == 'PATCH') {
-          const data = op.data;
-          const id = op.id ?? data.id;
-          const doc = { ...data };
-          delete doc.id;
-          await collection.updateOne({ _id: id }, { $set: doc });
+          await this.patch(id, op);
         } else if (op.op == 'DELETE') {
           const id = op.id ?? op.data?.id;
-          if (id != null) {
-            await collection.deleteOne({ _id: id });
-          }
+          await this.delete(id);
         }
       }
     } catch (err) {
-      console.log(`Unable to perform op`, JSON.stringify(batch, null, 2));
+      console.log(`Unable to perform op`, JSON.stringify(batch, null, 2), err);
       throw err;
     } finally {
       await this.close();
@@ -64,7 +72,7 @@ export default class MongoRepository {
   /**
    * Checks if a given MongoDB collection exists
    */
-  public async collectionExists(collectionName: string): Promise<boolean> {
+  private async collectionExists(collectionName: string): Promise<boolean> {
     try {
       const collections = await this.db.listCollections({ name: collectionName }).toArray();
       return collections.length > 0;
@@ -73,4 +81,32 @@ export default class MongoRepository {
       throw error;
     }
   }
+
+  private async put(id: ObjectId, op: Op): Promise<void> {
+    const data = op.data;
+    const doc = { _id: id, ...data };
+    delete doc.id;
+    const put = await this.collection.insertOne(doc);
+    console.log(`Inserted new doc ${JSON.stringify(put)}`);
+  }
+
+  private async patch(id: ObjectId, op: Op): Promise<void> {
+    const data = op.data;
+    const doc = { ...data };
+    delete doc.id;
+    const patch = await this.collection.updateOne({ _id: id }, { $set: doc });
+    console.log(`Updated doc ${JSON.stringify(patch)}`);
+  }
+
+  private async delete(id: ObjectId): Promise<void> {
+    const deleteEvent = await this.collection.deleteOne({ _id: id });
+    console.log(`Deleted doc ${JSON.stringify(deleteEvent)}`);
+  }
+
+  private isValidId = (id?: string): boolean => {
+    if (!id) {
+      throw new Error(`Missing id`);
+    }
+    return ObjectId.isValid(id);
+  };
 }

@@ -1,9 +1,9 @@
-import express, {NextFunction} from "express";
+import express from "express";
 import cors from "cors";
 import { http } from "@google-cloud/functions-framework";
 import Controllers from "./controllers/index.js";
 import { config } from "./config.js";
-import {logger} from "./middleware/logger.js";
+import { logger } from "./middleware/logger.js";
 
 export default class Server {
   private readonly app: express.Application;
@@ -15,8 +15,8 @@ export default class Server {
     this.app = express();
     this.app.use(express.json());
     this.app.use(cors());
-    this.app.use(this.controllers.router);
     this.app.use(logger);
+    this.app.use(this.controllers.router);
    }
 
    start () {
