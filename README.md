@@ -45,7 +45,7 @@ gcloud functions deploy api \
 	--trigger-http \
 	--allow-unauthenticated \
 	--gen2 \
-	--set-env-vars POWERSYNC_PUBLIC_KEY=<value>,POWERSYNC_PRIVATE_KEY=<value>, MONGO_URI=<value>, NODE_ENV=production
+	--set-env-vars POWERSYNC_PUBLIC_KEY=<value>,POWERSYNC_PRIVATE_KEY=<value>,MONGO_URI=<value>,NODE_ENV=production
 ```
 
 ### Testing
