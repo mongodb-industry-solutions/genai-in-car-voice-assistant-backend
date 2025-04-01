@@ -54,11 +54,14 @@ export default class MongoRepository {
         this.collection = this.db.collection(op.table);
         if (op.op == 'PUT') {
           await this.put(id, op);
+          break;
         } else if (op.op == 'PATCH') {
           await this.patch(id, op);
+          break;
         } else if (op.op == 'DELETE') {
           const id = op.id ?? op.data?.id;
           await this.delete(id);
+          break;
         }
       }
     } catch (err) {
@@ -92,8 +95,18 @@ export default class MongoRepository {
 
   private async patch(id: ObjectId, op: Op): Promise<void> {
     const data = op.data;
-    const doc = { ...data };
+    let doc = { ...data }
     delete doc.id;
+    if(doc.Diagnostics) {
+      doc.Diagnostics = JSON.parse(doc.Diagnostics);
+    }
+    if(doc.CurrentLocation) {
+      doc.CurrentLocation = JSON.parse(doc.CurrentLocation);
+    }
+    if(doc.Acceleration) {
+      doc.Acceleration = JSON.parse(doc.Acceleration);
+    }
+    console.log(doc);
     const patch = await this.collection.updateOne({ _id: id }, { $set: doc });
     console.log(`Updated doc ${JSON.stringify(patch)}`);
   }
